@@ -2,10 +2,24 @@
 
 Finanças pessoais para duas pessoas, com uso principal pelo navegador do iPhone, valores em reais e mês de referência de São Paulo. A primeira versão ajuda a entender onde o dinheiro está indo, por meio de importações mensais e análises por categoria, estabelecimento e mês.
 
+## Manual de uso
+
+Abra [o manual interativo](public/manual.html) no navegador ou acesse `/manual.html` no servidor. O guia usa exemplos fictícios e funciona sem login. Na tela de entrada, use **Como usar o Clara**. Após entrar, abra **Mais → Manual de uso** no celular ou **Manual de uso** no cabeçalho do computador. Escolha um capítulo e toque em um passo para rever a demonstração. A impressão inclui o texto de todos os capítulos.
+
+O [vídeo para iPhone](public/Clara-guia.mp4) mostra as telas reais do Clara com duas contas fictícias, marcações de toque, voz sintética em português brasileiro e legendas opcionais. O manual também oferece atalhos para assistir a partir de cada capítulo.
+
+## Instalar no iPhone
+
+Em cada iPhone, abra [o Clara](https://clara-financas-willian.vercel.app) no Safari. Toque em **Compartilhar** → **Adicionar à Tela de Início**. Ative **Abrir como App da Web** se a opção aparecer e toque em **Adicionar**. Abra o ícone Clara e entre com a conta Google autorizada daquela pessoa. O iPhone pode pedir um novo login mesmo que o Safari já esteja conectado.
+
+No computador, acesse o mesmo endereço pelo navegador. A instalação é opcional. O Clara precisa de internet para consultar e salvar dados. Depois da primeira visita online, o app pode avisar quando estiver sem conexão ao abrir. O service worker não armazena páginas, extratos ou respostas da API.
+
+Para testar o PWA com sessões sintéticas, execute `npm run build`, `npx playwright install webkit chromium` e `npm run test:access -- --pwa`. No Windows o teste usa o Chrome instalado ou o caminho em `CLARA_CHROME_EXECUTABLE_PATH`.
+
 ## Escopo da primeira versão
 
 - Entradas, despesas, saldo consolidado, compras parceladas e análise mensal. O mês atual é o ponto de partida; outros meses aparecem conforme os arquivos importados.
-- Cada pessoa entra com sua própria conta ChatGPT e importa seus próprios arquivos. Seus lançamentos pessoais ficam privados.
+- Cada pessoa entra com sua própria conta Google autorizada e importa seus próprios arquivos. Seus lançamentos pessoais ficam privados.
 - O resumo pessoal inclui tudo que a própria pessoa pagou, inclusive despesas marcadas para o casal. A área do casal reúne os lançamentos que cada pessoa compartilhou manualmente, sem calcular reembolsos ou acertos e sem acrescentá-los novamente ao total pessoal.
 - Contas bancárias, cartões de crédito e vale alimentação são fontes separadas. O vale participa dos totais e continua identificável pela origem, com recargas e gastos registrados.
 - Importação de vários arquivos em um lote, extração e sugestão de categorias, prévia com período, quantidades, totais e possíveis duplicatas, seguida de confirmação. As pendências podem ser corrigidas; o compartilhamento com o casal é uma escolha posterior.
@@ -97,53 +111,39 @@ Uma compra de R$ 600 em três parcelas aparece como R$ 200 em cada mês da fatur
 
 ## Autenticação, privacidade e casal
 
-Em desenvolvimento local, a integração Sites oferece uma identidade fictícia única ao abrir `/signin-with-chatgpt?return_to=/`. Esse mock só funciona em loopback (`localhost`, `127.0.0.1` ou `::1`); não representa duas contas reais. Sair usa `/signout-with-chatgpt?return_to=/`. A API exige uma sessão autenticada.
+O Clara usa login Google com Auth.js e aceita apenas o email do titular (`CLARA_OWNER_EMAIL`) e um segundo email opcional (`CLARA_GUEST_EMAIL`). Sem titular configurado, ninguém entra. Não há cadastro público. A segunda vaga permanece fechada enquanto estiver vazia.
 
-Na publicação, a plataforma Sites conduz o login ChatGPT e fornece a identidade autenticada ao servidor. O mock local não faz parte desse fluxo. O identificador da conta é a chave de propriedade das fontes, importações e lançamentos; nome e email são dados de exibição.
+A página inicial e todas as APIs financeiras verificam a sessão e a autorização no servidor. Emails precisam estar verificados pelo Google. A propriedade dos dados usa o identificador estável da conta Google; cabeçalhos do antigo hosting Sites não representam autenticação nesta versão. Ao retirar um email e republicar, as sessões anteriores dessa conta também perdem autorização na nova versão.
 
-O vínculo do casal usa um código que a própria pessoa compartilha com o parceiro. Só os lançamentos marcados manualmente ficam disponíveis na área conjunta. O código não dá acesso aos demais dados pessoais nem libera acesso ao site no hosting.
+O vínculo do casal usa um código compartilhado por você e só reúne os lançamentos marcados manualmente. O código não libera uma terceira pessoa no sistema. Os dados pessoais continuam privados.
 
-Um novo Site é privado por padrão. Para o parceiro usá-lo, o proprietário precisa liberar o acesso dessa conta nas configurações de acesso do hosting, além do vínculo de casal dentro do aplicativo. O aplicativo não envia convites por email; o código do casal é compartilhado por você.
+## Deploy na Vercel
 
-## Desenvolvimento
+O roteiro completo está em [DEPLOY.md](DEPLOY.md), com as configurações de Vercel, Google OAuth, banco Turso e liberação da segunda conta. A lista das variáveis está em [.env.example](.env.example). Os segredos reais ficam na Vercel ou no arquivo local ignorado `.env.local`.
 
-Requer Node compatível com [package.json](package.json). O projeto usa Vinext/React, um Worker Cloudflare e D1 para persistência. O binding lógico `DB` está em [.openai/hosting.json](.openai/hosting.json); o schema está em [db/schema.ts](db/schema.ts).
+O servidor agora usa Next.js nativo e banco Turso/libSQL. Os helpers e metadados antigos de Sites/Cloudflare foram preservados como referência, mas não são o caminho de publicação atual. Dados do banco anterior não são transferidos automaticamente: uma eventual migração precisa preservar o vínculo dos titulares ao trocar a identidade ChatGPT por Google.
 
-Com as dependências instaladas, os comandos locais são:
+## Desenvolvimento e verificação
+
+Requer Node.js 24.x. Instale as dependências e configure `.env.local` a partir de `.env.example`. Para um banco local isolado, use `TURSO_DATABASE_URL=file:data/clara.db` e token vazio.
 
 ```powershell
+npm ci
+npm run db:migrate
 npm run dev
+```
+
+O aplicativo abre em `http://localhost:5173`. O login local usa Google OAuth real, com o callback local cadastrado. Não há login fictício servido pelo aplicativo. O desenvolvimento e o build usam Webpack.
+
+```powershell
 npm run typecheck
 npm test
 npm run build
+npm run test:access
 ```
 
-`npm run dev` inicia o preview de desenvolvimento na porta 5173. `npm run build` gera o Worker em `dist/server`; `npm start` executa esse build localmente via Wrangler, com o estado em `.wrangler/state`, e não simula o login ChatGPT. Use o preview de desenvolvimento para os testes que dependem do mock de login.
+`npm test` valida cálculos, importações, isolamento dos dados, autorização das duas contas e adaptação do SQLite para libSQL. `test:access` inicia o build de produção com banco temporário e sessões sintéticas assinadas apenas pelo processo de teste; verifica bloqueio anônimo, cabeçalhos forjados, terceira conta, cookies adulterados, isolamento entre contas e origem das mutações. Não substitui a validação do fluxo OAuth com contas Google reais.
 
-Quando o schema mudar, gere as migrações com `npm run db:generate` e revise o SQL em `drizzle/`. Depois de um build, aplique cada migração pendente ao D1 local, substituindo `NOME_DA_MIGRACAO.sql` pelo arquivo real:
+`npm run db:generate` gera migrações a partir do schema. `npm run db:migrate` aplica somente migrações pendentes, fora das requisições. `npm run deploy:check` verifica as variáveis de produção sem mostrar segredos. Na Vercel, `build:vercel` executa essa validação e as migrações antes do build de produção; uma falha impede a publicação. As credenciais permanecem no ambiente da Vercel.
 
-```powershell
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/NOME_DA_MIGRACAO.sql
-```
-
-Não reaplique arquivos já executados. O banco local e o hospedado são separados; a publicação pelo fluxo Sites aplica as migrações hospedadas. Os helpers da skill Sites preparam dependências, build, pacote de fonte e publicação; não altere o `project_id` ao atualizar o mesmo Site.
-
-## Verificação
-
-Além dos fluxos principais, as regressões cobrem falhas de atualização após uma operação já salva, respostas antigas de rede, entrada monetária brasileira, encerramento do casal, concorrência ao editar pagamentos vinculados e navegação em telas de 320 px. A interface aplica os registros confirmados pelo servidor antes de consultar o estado completo; uma consulta atrasada não substitui dados salvos depois. Uma resposta inválida preserva o último estado conhecido e apresenta erro para conferência.
-
-O encerramento do casal torna privados os lançamentos anteriormente compartilhados dos dois integrantes. Marcações antigas de um vínculo já encerrado não impedem o uso pessoal desses lançamentos no calendário. Os testes de isolamento usam identidades sintéticas e SQLite; o fluxo de duas contas reais no hosting e Safari em iPhone físico ainda precisam de validação própria.
-
-As atualizações de dependências incluem Next, Zod e o leitor PDF.js, com o worker do PDF sincronizado pelo preparo de assets. Os [avisos de segurança do PDF.js](https://github.com/advisories/GHSA-hq66-cqwq-w95j) e do [Zod](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) documentam as correções de versão; a exposição efetiva depende dos caminhos usados pela aplicação. O Clara usa Vinext e não serve pelo servidor nativo do Next.
-
-`npm test` executa os testes de cálculo, importação, validação e banco SQLite sem navegador. `npm run typecheck` verifica os tipos.
-
-Os testes em [tests/e2e/app.spec.ts](tests/e2e/app.spec.ts) usam Playwright. Inicie o preview e aplique as migrações antes de rodá-los; a configuração não inicia servidor automaticamente:
-
-```powershell
-npm exec playwright test
-```
-
-`CLARA_TEST_BASE_URL` altera a origem de teste, cujo padrão é `http://localhost:5173`. No Windows, o Chromium usa o Chrome em `C:/Program Files/Google/Chrome/Application/chrome.exe`; `CLARA_CHROME_EXECUTABLE_PATH` permite apontar para outro executável.
-
-Use um D1 local de desenvolvimento, sem dados pessoais e sem vínculo de casal preexistente, para os testes de API. Eles criam uma fonte e uma importação sintéticas, e um vínculo de casal temporário. Ao terminar, removem as importações e saem do vínculo que criaram; a fonte sintética vazia permanece, pois a API não oferece exclusão de fontes. Os checks cobrem acesso anônimo, login local, deduplicação, edição e compartilhamento, além de navegação em desktop e celular. O mock único não comprova sozinho o isolamento entre duas identidades reais; esse limite deve ser considerado ao validar o acesso de duas contas na plataforma.
+Os testes antigos de navegador em `tests/e2e` ainda dependem do login fictício do ambiente Sites e não são validação do deploy Vercel. Safari em iPhone físico e login OAuth com as duas contas reais precisam de validação após a configuração dos provedores.

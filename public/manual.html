@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#124b40">
+<title>Manual de uso · Clara</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163c34;--green:#125346;--lime:#d4f5a1;--line:#d8e2db;--paper:#fafbf7}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,sans-serif}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{background:none;border:none;text-align:left;padding:0}
+a{text-decoration:none}
+:focus-visible{outline:3px solid #dc7c36;outline-offset:3px}
+header{border-bottom:1px solid var(--line);background:white}
+header>div,main{max-width:1300px;margin:auto;padding:0 4vw}
+header>div,.line,.row,.controls,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header>div{min-height:78px}
+.brand{font-size:32px;letter-spacing:-2px;font-weight:850}
+.brand span{font-size:14px;letter-spacing:0;font-weight:500;border-left:1px solid var(--line);margin-left:18px;padding-left:18px;vertical-align:middle}
+.go,footer a,.primary{background:var(--green);color:white;padding:12px 19px;border-radius:30px;font-weight:650;font-size:14px}
+main{display:grid;grid-template-columns:205px 1fr;gap:4vw;padding-block:38px}
+nav{display:flex;flex-direction:column;gap:4px}
+nav a,.print{display:flex;gap:10px;padding:12px 9px;font-size:14px;font-weight:550;align-items:center;border-radius:10px}
+nav a[aria-current]{background:#e2f2dc;font-weight:700}
+nav a:hover,.step:hover{background:#edf4ea}
+nav span{font-size:12px;color:#547468;font-variant-numeric:tabular-nums}
+.kicker,nav b{letter-spacing:1.7px;font-weight:750;font-size:11px;color:#446859;text-transform:uppercase}
+nav b{padding:6px 9px 14px}
+.print{border-top:1px solid var(--line);border-radius:0;margin-top:16px}
+h1{font-size:clamp(32px,3.1vw,49px);letter-spacing:-.05em;line-height:1.1;margin:10px 0 24px}
+.lesson{display:grid;grid-template-columns:1fr 1.08fr;gap:24px;align-items:start}
+.player{border-radius:24px;background:#104b40;color:white;overflow:hidden;position:sticky;top:12px;isolation:isolate}
+.stage{position:relative;display:grid;align-items:center;min-height:374px;padding:32px 7%;background:radial-gradient(ellipse at 100% 110%,#62916c,transparent 65%)}
+.stage:before,.stage:after{content:"";position:absolute;width:360px;height:360px;border-radius:50%;border:1px solid #d4f5a14d;top:-202px;left:-154px;box-shadow:0 0 0 24px #ffffff08,0 0 0 50px #ffffff08;z-index:-1}
+.stage:after{inset:auto -170px -238px auto}
+.panel{background:#fff;border-radius:19px;color:var(--ink);padding:20px;box-shadow:0 20px 40px #001a1638;position:relative;width:100%;max-width:350px;justify-self:center}
+.panel small{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:#517369}
+.panel h2{font-size:21px;letter-spacing:-.6px;margin:6px 0 13px}
+.logo{display:inline-grid;place-items:center;background:var(--lime);color:var(--ink);width:31px;height:31px;border-radius:11px;font-weight:850}
+.row{background:#f2f6f3;border-radius:9px;padding:11px;margin-top:7px;font-size:14px;position:relative;flex-wrap:wrap;gap:4px}
+.row strong{font-weight:680}
+.row.action{color:white;background:var(--green);justify-content:center;font-weight:650}
+.meter{width:100%;height:7px;background:#dde6de;border-radius:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:#318763;transform-origin:left}
+.target:after{content:"";position:absolute;right:-6px;top:35%;width:15px;height:15px;background:#ffc376;border-radius:50%;box-shadow:0 0 0 6px #ffc37659,0 0 0 12px #ffc37629}
+@keyframes reveal{from{opacity:0;transform:translateY(12px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes touch{0%{transform:translate(-85px,38px);opacity:0}25%,66%{transform:none;opacity:1}40%{transform:scale(.55)}100%{opacity:0}}
+@keyframes focus{0%,100%{outline-color:transparent}40%,80%{outline-color:#eda24c}}
+.panel,.row{animation:reveal .42s both;animation-delay:var(--delay,0s)}
+.meter i{animation:grow 1.2s .6s both}
+.target{outline:2px solid transparent;animation:reveal .42s var(--delay) both,focus 1.9s var(--cue)}
+.target:after{animation:touch 1.7s var(--cue) both}
+.paused *,.paused .target:after{animation-play-state:paused}
+.controls{background:#0c4036;padding:10px 18px;font-size:14px}
+.controls button{min-height:44px;padding:6px;color:var(--lime);font-weight:700}
+.track{height:4px;background:#ffffff33}
+#fill{height:100%;width:0;background:var(--lime)}
+.step{border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:28px 1fr;gap:10px;width:100%;margin-bottom:4px}
+.step b{display:grid;place-items:center;font-size:14px;background:#e6ede5;border-radius:50%;height:28px}
+.step strong{display:block;line-height:1.35;margin:2px 0 6px;font-size:17px}
+.step span{font-size:15px;color:#38564e}
+.step[aria-current]{background:#e9f3e3}
+.step[aria-current] b{color:white;background:var(--green)}
+aside{margin:20px 0;background:#f5eedc;border-radius:15px;padding:18px 22px;font-size:15px;color:#554b30}
+footer{border-top:1px solid var(--line);padding-top:18px;font-size:14px}
+footer button{min-height:44px}
+#caption{display:none}
+#cinema{background:#103f37;color:white;border:0;padding:0;border-radius:16px;width:min(94vw,49dvh,540px);max-height:96dvh}
+#cinema::backdrop{background:#071e1ae6}
+#cinema video{display:block;width:100%;aspect-ratio:9/16;max-height:calc(94dvh - 104px);background:#0a221c}
+#cinema .line{padding:0 14px;font-size:14px}
+#cinema button,#cinema a{padding:12px 4px;font-weight:650;color:var(--lime)}
+#cinema a{display:block;text-align:center;font-size:14px}
+select,#paper,[hidden]{display:none!important}
+@media(max-width:1060px){
+main{display:block;padding-block:20px}nav{display:none}
+select{display:block!important;width:100%;font:inherit;padding:10px 12px;border:1px solid #bad0bf;border-radius:10px;background:white;color:var(--ink);margin-bottom:18px}
+}
+@media(max-width:740px){
+header>div{min-height:60px}.brand{font-size:26px}.brand span{margin-left:9px;padding-left:9px;font-size:13px}.go{padding:9px 12px}
+.lesson{display:block}.player{position:relative;top:auto;margin-bottom:14px;border-radius:18px}
+.stage{min-height:260px;padding:18px}.panel{padding:14px}.panel h2{margin:3px 0 6px;font-size:19px}
+.row{padding:8px 10px;margin-top:5px;font-size:13px}.controls{padding:2px 12px}
+#caption{display:block;font-size:15px;font-weight:650;text-align:center;padding:9px 12px;background:#0c4036}
+h1{font-size:29px;margin:6px 0 15px}.step{padding:12px 10px}.step span{font-size:15px}
+.step strong{font-size:16px}
+footer{padding-bottom:30px}.primary{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important}.target:after{display:none}}
+@media print{
+header,main{display:none!important}#paper{display:block!important}body{background:white;font-size:10pt;color:black}
+article{break-inside:avoid;margin-bottom:22pt}article h2{margin-bottom:0}article p{margin:6pt 0}article li{margin-bottom:6pt}
+}
+</style>
+<header><div><div class="brand">clara.<span>Manual de uso</span></div><a class="go" href="https://clara-financas-willian.vercel.app/">Abrir Clara ↗</a></div></header>
+<main>
+<nav aria-label="Capítulos"><b>Manual de uso</b></nav>
+<section>
+<select aria-label="Escolher capítulo"></select>
+<div class="kicker" id="path"></div><h1></h1>
+<div class="lesson">
+<div>
+<div class="player">
+<div class="stage" aria-hidden="true"></div>
+<div id="caption"></div>
+<div class="track"><div id="fill"></div></div>
+<div class="controls"><button id="play"></button><span id="counter"></span><button id="replay">↻ Repetir</button></div>
+</div>
+<div style="text-align:center;font-size:14px;padding:8px 0">
+<a id="movie" href="Clara-guia.mp4" style="display:block;padding:12px 0;font-weight:650;text-decoration:underline;text-underline-offset:4px">▶ Vídeo narrado para iPhone · 6 min 08 s</a>
+  <a id="clip" style="display:block;padding:12px 0;text-decoration:underline;text-underline-offset:4px"></a>
+  <small>Voz sintética em português do Brasil. O contorno laranja destaca onde tocar ou conferir uma informação.</small>
+</div>
+</div>
+<div id="steps" aria-label="Passos da demonstração"></div>
+</div>
+<aside></aside>
+<footer><button id="prev">← Anterior</button><button class="primary" id="next"></button></footer>
+</section>
+</main>
+<dialog id="cinema" aria-label="Vídeo narrado para iPhone">
+  <div class="line"><strong>Clara · Guia para iPhone</strong><button type="button" id="closeMovie">Fechar ×</button></div>
+  <video playsinline controls preload="none" aria-label="Manual narrado do Clara"></video>
+  <a href="Clara-guia.mp4" target="_blank" rel="noopener">Abrir arquivo MP4 ↗</a>
+</dialog>
+<div id="paper"></div>
+<script>
+const chapters = [
+["Comece aqui","Seu primeiro mês no Clara","Preparação",
+["Separe o que vai usar","Você precisa de internet, de uma conta Google autorizada e de um extrato em reais. Para experimentar só o manual, basta acompanhar a demonstração. Os dados são fictícios.","Antes de começar","Internet|Conectada","Conta Google|Autorizada","Extrato do mês|CSV ou OFX"],
+["Abra no iPhone ou no computador","No iPhone, abra o Clara no Safari. Toque em Compartilhar e em Adicionar à Tela de Início. Se aparecer, ative Abrir como App da Web e toque em Adicionar. No computador, use o navegador.","Safari","Compartilhar|↑","Adicionar à Tela de Início|＋","Abrir como App da Web|Ativo","Adicionar"],
+["Entre no seu espaço","Abra o ícone Clara e toque em Entrar com Google. Cada pessoa usa sua própria conta. No celular, a barra inferior reúne os atalhos e Mais abre as demais seções. No computador, use o menu lateral.","clara.","Seu dinheiro, mais claro.","Entrar com Google"],
+"Se o acesso for recusado, confira o e-mail escolhido. O titular precisa autorizar a conta. O convite do casal é uma etapa separada."],
+["Contas e saldos","Cadastre a origem do extrato","Mais → Contas e saldos",
+["Adicione uma conta","Toque em Adicionar conta. Dê um nome fácil de reconhecer, como Conta do dia a dia, e informe a instituição. O Clara não pede a senha do banco.","Contas e saldos","Adicionar conta","Nome da conta|Dia a dia","Instituição|Banco Exemplo"],
+["Escolha o tipo","Selecione Conta bancária para o extrato. Cadastre o cartão de crédito e o benefício separadamente, mesmo que sejam do mesmo banco.","Tipo","Conta bancária|✓","Cartão de crédito","Benefício / vale"],
+["Informe o saldo de partida","Use o saldo antes dos movimentos da data escolhida. Se havia R$ 500 antes da primeira compra de maio, use R$ 500 e 01/05. Toque em Salvar conta.","Dia a dia","Saldo de partida|R$ 500,00","Data do saldo|01/05","Salvar conta"],
+"Sem certeza do saldo? Deixe o valor em branco. O total ficará parcial até você completar a referência. Cartões não têm esse campo."],
+["Importação","Traga os movimentos do mês","Importar → Selecionar arquivos",
+["Exporte o extrato","No banco, escolha o período e salve o extrato em Arquivos no iPhone ou em uma pasta no computador. Prefira CSV ou OFX. O Clara também tenta ler PDFs com texto e imagens.","Arquivos","Maio|01 a 31","extrato-maio.csv|CSV","fatura-maio.pdf|PDF"],
+["Associe cada arquivo","Em Importar, toque em Selecionar arquivos. Escolha o extrato e a conta correspondente. Para a fatura, escolha o cartão e o mês de cobrança. Toque em Ler arquivos.","Importações","Selecionar arquivos","extrato-maio.csv|Dia a dia","Mês de referência|Maio","Ler arquivos"],
+["Confira antes de confirmar","Compare datas, sinais, categorias e totais com o original. Use o lápis para corrigir uma linha ou desmarque-a. Confira o saldo sugerido, se houver. Toque em Confirmar importação.","Prévia de maio","Salário|+ R$ 3.000","Mercado|− R$ 120","Repetidos|0","Confirmar importação"],
+"Se a leitura falhar, use Baixar modelo CSV em Importações e substitua os exemplos. Divida lotes com mais de 20 arquivos ou 5.000 lançamentos. Os repetidos identificados ficam de fora."],
+["Lançamentos","Confira uma compra","Mais → Lançamentos",
+["Abra a descrição","Escolha o mês do extrato e procure a compra. Toque na descrição para editar. Comece pelas linhas com a indicação Revisar.","Lançamentos","Maio|⌄","Mercado da Vila|− R$ 120","Revisar|1"],
+["Ajuste a categoria","Confira o valor e o tipo. Para uma compra de supermercado, escolha Mercado. Se quiser repetir essa categoria nas próximas compras do estabelecimento, marque a opção correspondente.","Editar lançamento","Tipo|Despesa","Categoria|Mercado","Usar nas próximas compras|✓"],
+["Salve a revisão","Marque Conferi este lançamento e toque em Salvar lançamento. Para remover uma regra que ensinou ao Clara, abra Contas e saldos e procure Categorias que você ensinou.","Mercado da Vila","Categoria|Mercado","Conferi este lançamento|✓","Salvar lançamento"],
+"Importou o arquivo errado? Em Importar, abra Histórico de importações e use a seta de desfazer no lote correto. Isso remove o lote inteiro e as correções feitas nele."],
+["Início e relatórios","Entenda para onde foi o dinheiro","Início → Relatórios",
+["Leia o resumo","Escolha maio em Início. Com R$ 3.000 de entradas e R$ 120 de gastos, sobraram R$ 2.880 no mês. O saldo da conta inclui também os R$ 500 iniciais.","Visão geral","Entradas|R$ 3.000","Despesas|R$ 120","Saldo da conta|R$ 3.380"],
+["Investigue uma categoria","Abra Relatórios, escolha o mês e filtre por Mercado. Use a busca para encontrar o estabelecimento. Abra o resultado para conferir as compras que formam o total.","Relatórios","Categoria|Mercado","Mercado da Vila|R$ 120","Compras|1"],
+["Compare os meses","Importe também o mês anterior para comparar categorias. Se em abril foram R$ 150 e em maio R$ 120, a redução foi de R$ 30. Confira se os períodos estão completos.","Gastos em mercado","Abril|R$ 150|100","Maio|R$ 120|80","Redução|R$ 30"],
+"O resumo pessoal inclui o que você pagou pelo casal. Nos relatórios, alterne entre todos os seus gastos, só os pessoais e os compartilhados."],
+["Orçamentos","Acompanhe um limite mensal","Orçamentos → Novo limite",
+["Escolha o mês e o espaço","Abra Orçamentos, escolha maio e selecione o espaço pessoal. Toque em Novo limite. O pessoal só considera gastos não compartilhados.","Orçamentos","Mês|Maio","Espaço|Pessoal","Novo limite"],
+["Defina um valor","Escolha Mercado, informe R$ 600 e toque em Salvar limite. O limite serve para acompanhar o consumo e não bloqueia compras no banco.","Novo limite","Categoria|Mercado","Limite|R$ 600","Salvar limite"],
+["Veja quanto resta","Com R$ 120 de compras pessoais, você usou 20% e ainda tem R$ 480 no limite. No mês seguinte, use a opção de copiar limites do mês anterior.","Mercado","Gasto|R$ 120|20","Limite|R$ 600","Disponível|R$ 480"],
+"Se você marcar essa compra como do casal, ela passa a contar no orçamento conjunto. Os dois podem editar os limites compartilhados."],
+["Nosso espaço","Compartilhe só o que é dos dois","Mais → Nosso espaço",
+["Uma pessoa cria o espaço","Toque em Criar espaço do casal. Copie o código e envie apenas à outra pessoa. Se vocês já estiverem conectados, pule para o terceiro passo.","Primeiro iPhone","Criar espaço do casal","Código do casal|••••••","Copiar código"],
+["A outra pessoa entra","No segundo iPhone, entre com a outra conta Google autorizada. Em Nosso espaço, cole o código em Já recebeu um convite? e toque em Entrar no espaço.","Segundo iPhone","Já recebeu um convite?","Código do casal|••••••","Entrar no espaço"],
+["Marque a compra","Em Mais → Lançamentos, abra Mercado da Vila. Marque Este gasto é do casal e toque em Salvar lançamento. Agora os dois podem conferir a compra em Nosso espaço.","Mercado da Vila","Valor|R$ 120","Este gasto é do casal|✓","Salvar lançamento"],
+"Os demais lançamentos, arquivos e saldos continuam privados. Compartilhar não divide a compra, não calcula reembolso e não soma o gasto de novo ao seu total."],
+["Faturas","Confira o cartão e a quitação","Mais → Faturas",
+["Importe a fatura e o extrato","Use o cartão para importar as compras do mês de cobrança. Importe também o extrato da conta que pagou a fatura. São dois arquivos com funções diferentes.","Importações","fatura.csv|Cartão","extrato.ofx|Conta bancária","Mês da fatura|Maio"],
+["Confira o total","Em Faturas, selecione o mês e o cartão. Compare o total com o documento do emissor. Use Conferir total da fatura, informe o valor e toque em Salvar total.","Cartão de crédito","Compras|R$ 350","Total da fatura|R$ 350","Salvar total"],
+["Vincule o pagamento","No extrato bancário, confira se o tipo é Pagamento de fatura. Em Faturas, toque em Vincular pagamento, selecione esse lançamento, confira o valor e use Confirmar vínculo.","Vincular pagamento","Fatura|R$ 350","Pagamento|R$ 350","Confirmar vínculo"],
+"O vínculo identifica a quitação. A compra já entrou nos gastos. Se o pagamento não aparecer, confira a conta, o tipo do lançamento e os vínculos anteriores."],
+["Calendário","Organize os vencimentos","Mais → Calendário",
+["Crie uma recorrência","Toque em Nova recorrência. Escolha receita, despesa ou pagamento de fatura. Para uma conta de internet, selecione despesa e informe o valor previsto.","Nova recorrência","Descrição|Internet","Tipo|Despesa","Valor|R$ 90"],
+["Defina a repetição","Escolha a primeira data, a frequência e, se necessário, uma data final. Para uma conta que vence todo dia 10, use frequência mensal. Toque em Salvar recorrência.","Internet","Primeira data|10/05","Frequência|Mensal","Salvar recorrência"],
+["Confira o vencimento","Abra o compromisso e confirme o pagamento ou vincule o movimento que já veio no extrato. Se aquele vencimento não se aplicar, use a opção de ignorar.","Calendário","10 de maio|Internet","Extrato|− R$ 90","Vincular ao extrato"],
+"Confirmar no calendário só atualiza a previsão. O saldo muda com o extrato. Uma data passada, por si só, não prova atraso."],
+["Reservas e metas","Planeje e registre uma reserva","Mais → Quanto reservar",
+["Revise a estimativa","Em Quanto reservar, confira os saldos, as faturas pendentes e os compromissos do mês. Ajuste quanto quer manter disponível e use Salvar ajustes. A estimativa não movimenta dinheiro.","Quanto reservar","Faturas|Conferidas","Manter disponível|R$ 400","Salvar ajustes"],
+["Crie uma caixinha","Em Mais → Metas e caixinhas, toque em Nova meta. Escolha pessoal ou do casal, dê um nome, informe o valor desejado e, se quiser, um prazo. Toque em Criar meta.","Nova meta","Nome|Viagem","Objetivo|R$ 2.000","Criar meta"],
+["Registre o que já separou","Depois de separar R$ 500 no banco, toque em Aportar, informe a data e o valor e use Confirmar aporte. A meta chega a 25%. Quando retirar dinheiro, use Resgatar.","Viagem","Reservado|R$ 500|25","Objetivo|R$ 2.000","Faltam|R$ 1.500"],
+"A caixinha é um registro virtual. Aportes e resgates não transferem dinheiro. A cada mês, importe os novos extratos, revise pendências e confira faturas e limites."]
+];
+const $=s=>document.querySelector(s);
+const number=n=>String(n+1).padStart(2,"0");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+let index,step,elapsed,previous,playing,frame;
+const duration=12500;
+const chapterTimes=[0,28.625,70.084,116.417,137.417,167.292,188.875,242.5,279.042,309.625];
+const cinema=$("#cinema"), movie=cinema.querySelector("video");
+function watch(event){
+ if(!cinema.showModal||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();
+ setPlay(false);
+ const from=event.currentTarget.id==="clip"?chapterTimes[index]:0;
+ cinema.showModal();
+ movie.onloadedmetadata=()=>{if(from)movie.currentTime=from};
+ movie.src=$("#movie").href;
+ movie.play().catch(()=>{ /* Os controles nativos permitem iniciar manualmente. */ });
+}
+$("#movie").onclick=watch;
+$("#clip").onclick=watch;
+$("#closeMovie").onclick=()=>cinema.close();
+cinema.onclose=()=>{
+ movie.pause();
+ movie.onloadedmetadata=null;
+ movie.removeAttribute("src");
+ movie.load();
+};
+$("nav").innerHTML+=chapters.map((c,i)=>`<a href="#capitulo-${i+1}"><span>${number(i)}</span>${c[0]}</a>`).join("")+'<button class="print">Imprimir manual ↗</button>';
+$(".print").onclick=()=>window.print();
+$("select").innerHTML=chapters.map((c,i)=>`<option value="${i}">${number(i)} · ${c[0]}</option>`).join("");
+$("#paper").innerHTML="<h1>clara. Manual de uso</h1>clara-financas-willian.vercel.app · Exemplos fictícios"+chapters.map((c,i)=>`<article><h2>${number(i)} · ${c[1]}</h2><p>${c[2]}</p><ol>${c.slice(3,6).map(s=>`<li><b>${s[0]}</b> — ${s[1]}</li>`).join("")}</ol><p>${c[6]}</p></article>`).join("");
+function go(i){location.hash="capitulo-"+(i+1)}
+$("select").onchange=e=>go(Number(e.target.value));
+$("#prev").onclick=()=>go(index-1);
+$("#next").onclick=()=>go((index+1)%chapters.length);
+$("#play").onclick=()=>{
+ if(elapsed>=duration) show(0,true);
+ else setPlay(!playing);
+};
+$("#replay").onclick=()=>show(0,true);
+function setPlay(active){
+ playing=active;
+ cancelAnimationFrame(frame);
+ if(active)frame=requestAnimationFrame(tick);
+ previous=performance.now();
+ $(".player").classList.toggle("paused",!active && elapsed>0 && elapsed<duration);
+ $("#play").textContent=active?"Ⅱ Pausar":elapsed>=duration?"▶ Rever":"▶ Assistir";
+}
+function show(n,auto){
+ step=n;elapsed=0;
+ const [caption,,title,...rows]=chapters[index][step+3];
+ $("#caption").textContent=caption;
+ $("#counter").textContent="Passo "+(step+1)+" de 3";
+ $("#fill").style.width=(step*100/3)+"%";
+ document.querySelectorAll(".step").forEach((el,i)=>i===n?el.setAttribute("aria-current","step"):el.removeAttribute("aria-current"));
+ $(".stage").innerHTML=`<div class="panel"><div class="line"><small>Exemplo fictício · ${step+1}/3</small><span class="logo">C</span></div><h2>${title}</h2>${rows.map((r,i)=>{
+ const [label,value,bar]=r.split("|");
+ const action=!value&&!r.endsWith("?")&&!r.endsWith(".")&&!(index===1&&step===1&&i>0);
+ return `<div class="row target${action?" action":""}" style="--delay:${.15+i*.16}s;--cue:${1+i*1.85}s">${label}${value?"<strong>"+value+"</strong>":""}${bar?'<div class="meter"><i style="width:'+bar+'%"></i></div>':""}</div>`;
+ }).join("")}</div>`;
+ setPlay(auto);
+
+}
+function chapter(){
+ const id=Number(location.hash.replace("#capitulo-",""))-1;
+ index=Number.isInteger(id)&&chapters[id]?id:0;
+ const c=chapters[index];
+ const start=chapterTimes[index];
+ $("#clip").hidden=!index;
+ $("#clip").href="Clara-guia.mp4#t="+start;
+ $("#clip").textContent="Assistir a partir deste capítulo · "+Math.floor(start/60)+":"+String(Math.floor(start%60)).padStart(2,"0");
+ document.title=c[0]+" · Manual do Clara";
+ $("select").value=index;
+ document.querySelectorAll("nav a").forEach((a,i)=>i===index?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+ $("#path").textContent=number(index)+" / "+chapters.length+"   ·   "+c[2];
+ $("h1").textContent=c[1];
+ $("#steps").innerHTML=c.slice(3,6).map((s,i)=>`<button class="step"><b>${i+1}</b><div><strong>${s[0]}</strong><span>${s[1]}</span></div></button>`).join("");
+ document.querySelectorAll(".step").forEach((b,i)=>b.onclick=()=>{show(i,false);if(innerWidth<=740)$(".player").scrollIntoView({block:"start"});});
+ $("aside").textContent=c[6];
+ $("#prev").disabled=index===0;
+ $("#prev").style.visibility=index?"visible":"hidden";
+ $("#next").textContent=index===chapters.length-1?"Voltar ao início ↺":"Próximo capítulo →";
+ show(0,!reduce.matches);
+ window.scrollTo(0,0);
+}
+function tick(now){
+ if(playing&&!document.hidden){
+ elapsed+=Math.max(0,Math.min(150,now-previous));
+ $("#fill").style.width=(step+Math.min(1,elapsed/duration))*100/3+"%";
+ if(elapsed>=duration){
+   if(step<2)show(step+1,true);else setPlay(false);
+   return;
+ }
+ }
+ previous=now;
+ frame=requestAnimationFrame(tick);
+}
+window.addEventListener("hashchange",chapter);
+chapter();
+</script>
+</html>

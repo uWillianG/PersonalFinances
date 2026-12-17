@@ -1,8 +1,8 @@
-import { env } from "cloudflare:workers";
 import { and, asc, desc, eq, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
-import { getChatGPTUser, type ChatGPTUser } from "@/app/chatgpt-auth";
-import { getDb } from "@/db";
+import { getCurrentUser, type AppUser } from "@/lib/auth";
+import { getDb, getSqlDatabase, isDatabaseConfigured } from "@/db";
+import type { SqlDatabase, SqlStatement } from "@/db/sql-client";
 import {
   categoryRules,
   coupleMembers,
@@ -52,9 +52,9 @@ import {
 } from "./validation";
 
 export type Context = {
-  user: ChatGPTUser;
+  user: AppUser;
   db: ReturnType<typeof getDb>;
-  d1: D1Database;
+  d1: SqlDatabase;
 };
 type TransactionRow = typeof transactions.$inferSelect;
 
@@ -66,10 +66,10 @@ export async function api(
   try {
     if (request.method !== "GET" && request.method !== "HEAD")
       validateOrigin(request);
-    const user = await getChatGPTUser();
+    const user = await getCurrentUser();
     if (!user)
-      throw new ApiError(401, "Entre com sua conta ChatGPT para continuar.");
-    if (!env.DB)
+      throw new ApiError(401, "Entre com sua conta Google autorizada para continuar.");
+    if (!isDatabaseConfigured())
       throw new ApiError(503, "O banco de dados ainda não está disponível.");
     const db = getDb();
     await db
@@ -88,7 +88,7 @@ export async function api(
           updatedAt: new Date().toISOString(),
         },
       });
-    const result = await operation({ user, db, d1: env.DB });
+    const result = await operation({ user, db, d1: getSqlDatabase() });
     return Response.json(result, {
       status,
       headers: { "Cache-Control": "no-store", Vary: "Cookie" },
@@ -379,7 +379,7 @@ export async function createImport(context: Context, request: Request) {
   if (new TextEncoder().encode(filesJson).byteLength > 1_500_000)
     throw new ApiError(400, "Selecione menos arquivos por importação.");
   const dates = items.map((item) => item.date).sort();
-  const statements: D1PreparedStatement[] = [
+  const statements: SqlStatement[] = [
     context.d1
       .prepare(
         `INSERT INTO import_batches

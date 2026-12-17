@@ -1,5 +1,7 @@
 "use client";
 
+import { InstallHelp } from "./pwa";
+
 import {
   useCallback,
   useEffect,
@@ -531,7 +533,7 @@ export default function FinanceApp({
   };
   const useOwnData = () => {
     if (!signedIn) {
-      window.location.assign("/signin-with-chatgpt?return_to=%2F");
+      window.location.assign("/login");
       return;
     }
     setDemo(false);
@@ -1870,7 +1872,7 @@ export default function FinanceApp({
             {signedIn ? (
               <a
                 className="icon-button"
-                href="/signout-with-chatgpt?return_to=%2F"
+                href="/logout"
                 target="_top"
                 aria-label="Sair"
               >
@@ -1878,7 +1880,7 @@ export default function FinanceApp({
               </a>
             ) : (
               <a
-                href="/signin-with-chatgpt?return_to=%2F"
+                href="/login"
                 target="_top"
                 className="icon-button"
                 aria-label="Entrar"
@@ -1900,6 +1902,9 @@ export default function FinanceApp({
             <strong>{nav.find((x) => x.id === tab)?.label}</strong>
           </div>
           <div className="topbar-right">
+            <a className="manual-link desktop-manual" href="/manual.html" target="_blank" rel="noopener">
+              Manual de uso ↗
+            </a>
             <span className="privacy-label">
               <LockKeyhole size={14} /> Espaço pessoal
             </span>
@@ -1914,7 +1919,7 @@ export default function FinanceApp({
             ) : (
               <a
                 className="button signin"
-                href="/signin-with-chatgpt?return_to=%2F"
+                href="/login"
                 target="_top"
               >
                 Entrar
@@ -3378,6 +3383,10 @@ export default function FinanceApp({
               </button>
             ))}
           </nav>
+          <InstallHelp />
+          <a className="manual-link" href="/manual.html" target="_blank" rel="noopener">
+            Manual de uso ↗
+          </a>
         </Modal>
       )}
       {toast && (
